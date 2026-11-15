@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-playfair: 'Playfair Display', Georgia, serif;
+    --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
+
+    --background: 44 33% 95%; /* #F7F5ED Warm Ivory */
+    --foreground: 110 8% 15%; /* #242923 Charcoal */
+
+    --card: 0 0% 100%;
+    --card-foreground: 110 8% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 110 8% 15%;
+
+    --primary: 157 44% 16%; /* #173B2E Deep Forest */
+    --primary-foreground: 44 33% 95%;
+
+    --secondary: 151 39% 26%; /* #285B43 Botanical Green */
+    --secondary-foreground: 44 33% 95%;
+
+    --muted: 45 15% 92%;
+    --muted-foreground: 110 4% 41%;
+
+    --accent: 38 45% 59%; /* #C4A46B Muted Gold */
+    --accent-foreground: 157 44% 16%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 45 15% 85%;
+    --input: 45 15% 85%;
+    --ring: 157 44% 16%;
+
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-ivory text-charcoal antialiased selection:bg-sage/40 selection:text-forest-900;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, h4, .font-serif {
+    font-family: var(--font-playfair), Georgia, serif;
+    letter-spacing: -0.02em;
+  }
+
+  p, span, div, a, button, input, select, textarea, .font-sans {
+    font-family: var(--font-inter), sans-serif;
+  }
+}
+
+/* Custom Botanical Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F7F5ED;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #A7B99A;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #285B43;
+}
+
+/* Leaf shimmer and luxury glass touches */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(167, 185, 154, 0.25);
+}
+
+.glass-panel-dark {
+  background: rgba(23, 59, 46, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(196, 164, 107, 0.2);
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #173B2E 0%, #C4A46B 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
