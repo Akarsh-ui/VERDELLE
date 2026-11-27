@@ -42,6 +42,56 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
+    async redirect({ url, baseUrl }) {
+      // 1. Reject protocol-relative or backslash-based URLs (e.g. //evil.com, /\evil.com, \\evil.com)
+      if (
+        url.startsWith("//") ||
+        url.startsWith("/\\") ||
+        url.startsWith("\\\\") ||
+        url.startsWith("\\")
+      ) {
+        return baseUrl;
+      }
+
+      // 2. Reject dangerous schemes
+      const lower = url.trim().toLowerCase();
+      if (
+        lower.startsWith("javascript:") ||
+        lower.startsWith("data:") ||
+        lower.startsWith("vbscript:")
+      ) {
+        return baseUrl;
+      }
+
+      try {
+        const parsedBase = new URL(baseUrl);
+        const parsedUrl = new URL(url, baseUrl);
+
+        // 3. Reject external origins
+        if (parsedUrl.origin !== parsedBase.origin) {
+          return baseUrl;
+        }
+
+        // 4. Validate using the parsed URL's pathname (prevents auth redirect loops)
+        const pathname = parsedUrl.pathname.toLowerCase();
+        if (
+          pathname === "/login" ||
+          pathname.startsWith("/login/") ||
+          pathname === "/register" ||
+          pathname.startsWith("/register/") ||
+          pathname === "/api/auth" ||
+          pathname.startsWith("/api/auth/")
+        ) {
+          return baseUrl;
+        }
+
+        // 5. Preserve valid internal route with query parameters and hash
+        return parsedUrl.toString();
+      } catch {
+        // Malformed URL safely falls back to baseUrl
+        return baseUrl;
+      }
+    },
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;

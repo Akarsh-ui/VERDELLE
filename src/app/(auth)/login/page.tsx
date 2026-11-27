@@ -2,14 +2,78 @@
 
 import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Sprout, Lock, Mail, ArrowRight, AlertCircle, Sparkles } from "lucide-react";
 
+/**
+ * Strictly sanitizes callbackUrl to allow only same-origin relative or absolute paths.
+ * Validates target destinations using the parsed URL's pathname rather than broad substring matching.
+ * Rejects external origins, protocol-relative URLs, backslash-based URLs, dangerous schemes,
+ * malformed URLs, and authentication-page redirect loops (/login, /register).
+ * Defaults normal login safely to "/" (homepage).
+ */
+function sanitizeCallbackUrl(url: string | null): string {
+  if (!url || typeof url !== "string") return "/";
+
+  const trimmed = url.trim();
+  if (!trimmed) return "/";
+
+  // Reject protocol-relative or backslash-based attempts (e.g., //evil.com, /\evil.com, \\evil.com)
+  if (
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("/\\") ||
+    trimmed.startsWith("\\\\") ||
+    trimmed.startsWith("\\")
+  ) {
+    return "/";
+  }
+
+  // Reject dangerous schemes
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.startsWith("javascript:") ||
+    lower.startsWith("data:") ||
+    lower.startsWith("vbscript:")
+  ) {
+    return "/";
+  }
+
+  try {
+    const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
+    const parsed = new URL(trimmed, origin);
+
+    // Reject external origins if absolute URL was provided
+    if (typeof window !== "undefined" && parsed.origin !== window.location.origin) {
+      return "/";
+    }
+
+    // Validate using the parsed URL's pathname (prevents auth loops, allows routes with "login" in query or other segments)
+    const pathname = parsed.pathname.toLowerCase();
+    if (
+      pathname === "/login" ||
+      pathname.startsWith("/login/") ||
+      pathname === "/register" ||
+      pathname.startsWith("/register/") ||
+      pathname === "/api/auth" ||
+      pathname.startsWith("/api/auth/")
+    ) {
+      return "/";
+    }
+
+    // Preserve valid internal path with query parameters and hash
+    const relativeTarget = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    return relativeTarget.startsWith("/") ? relativeTarget : `/${relativeTarget}`;
+  } catch {
+    // Malformed URLs safely fall back to homepage
+    return "/";
+  }
+}
+
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/garden";
+  const rawCallbackUrl = searchParams.get("callbackUrl");
+  const callbackUrl = sanitizeCallbackUrl(rawCallbackUrl);
   const errorParam = searchParams.get("error");
 
   const [email, setEmail] = useState("");
@@ -29,14 +93,15 @@ function LoginForm() {
         redirect: false,
         email: email.trim(),
         password,
+        callbackUrl,
       });
 
       if (res?.error) {
         setErrorMessage(res.error);
         setIsLoading(false);
       } else {
-        router.push(callbackUrl);
-        router.refresh();
+        // Full-page navigation guarantees HTTP-only session cookies are recognized
+        window.location.href = callbackUrl;
       }
     } catch {
       setErrorMessage("An unexpected authentication error occurred.");
