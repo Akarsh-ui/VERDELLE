@@ -465,7 +465,18 @@ git push origin feature/your-feature
 Please keep contributions focused, avoid committing secrets, and describe the changes clearly in your Pull Request.
 
 ---
-
+Project Explanation – Key Points
+- Full-Stack E-Commerce Platform: VERDÉLLE brings together a plant catalogue, shopping cart, wishlist, checkout, order management, and plant-care features in one web application.
+- Plant Discovery: Users can browse plants by category, search by plant name or botanical name, apply filters, sort products, and view detailed plant information.
+- Smart Plant Finder: Users provide details such as placement, sunlight, maintenance preference, budget, and pet ownership. A weighted, rule-based scoring system then recommends suitable plants and explains the match.
+- Interactive 3D Experience: Three.js, React Three Fiber, and Drei are used to provide interactive 3D plant visuals that enhance the shopping experience.
+- Secure User Access: Registration and login are supported through credentials-based authentication. Passwords are hashed with bcrypt, sessions use JWT, and protected routes apply role-based access for customers, staff, and admins.
+- Shopping and Payments: Customers can manage cart items and wishlists, enter shipping details, choose delivery options, and place orders. Razorpay integration supports online payments, including payment-signature verification.
+- Plant-Care Management: The My Verdélle Garden area lets users maintain a personal plant collection, track care tasks, record completed activities, and view upcoming care schedules.
+- Administration and Inventory: Staff and admins can access administrative tools for product, inventory, and order management, while admins have additional product-management permissions.
+- Backend and Database: Next.js Route Handlers expose API endpoints, Zod validates requests, service-layer modules organise business logic, and Prisma ORM connects the application to PostgreSQL.
+- External Integrations and Deployment: Razorpay handles payments, Resend supports transactional emails, Cloudinary stores product images, and Vercel is used for deployment.
+- 
 ## Project Information
 
 **Project Name:** VERDÉLLE  
